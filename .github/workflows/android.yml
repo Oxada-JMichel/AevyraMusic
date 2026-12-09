@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -28,6 +28,8 @@ jobs:
             unzip -q AevyraMusic-v0.1-codigo-fuente.zip -d source
             echo "PROJECT_DIR=source/AevyraMusic" >> "$GITHUB_ENV"
           fi
+      - name: Configurar Android SDK
+        uses: android-actions/setup-android@v3
       - name: Instalar SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
       - name: Pruebas y APK
