@@ -1,0 +1,39 @@
+name: Compilar APK
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Preparar proyecto
+        shell: bash
+        run: |
+          if [ -f settings.gradle.kts ]; then
+            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+          elif [ -f AevyraMusic/settings.gradle.kts ]; then
+            echo "PROJECT_DIR=AevyraMusic" >> "$GITHUB_ENV"
+          else
+            unzip -q AevyraMusic-v0.1-codigo-fuente.zip -d source
+            echo "PROJECT_DIR=source/AevyraMusic" >> "$GITHUB_ENV"
+          fi
+      - name: Instalar SDK
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Pruebas y APK
+        run: gradle -p "$PROJECT_DIR" testDebugUnitTest assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AevyraMusic-APK
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
